@@ -9,7 +9,12 @@ from ._palettes import EIGHT_BIT_PALETTE, STANDARD_PALETTE, WINDOWS_PALETTE
 from .color_triplet import ColorTriplet
 from .repr import Result, rich_repr
 from .terminal_theme import DEFAULT_TERMINAL_THEME
-
+"""
+文件名: color.py
+【功能层】: 提供颜色表示和转换功能，支持RGB、十六进制、颜色名称等多种格式
+【设计层】: 使用数据类、枚举类型和属性缓存，实现高效的颜色计算
+【上下文层】: 被 console.py 中的 Console 类调用，用于解析和渲染带颜色的文本
+"""
 if TYPE_CHECKING:  # pragma: no cover
     from .terminal_theme import TerminalTheme
     from .text import Text
@@ -20,10 +25,14 @@ WINDOWS = sys.platform == "win32"
 
 class ColorSystem(IntEnum):
     """One of the 3 color system supported by terminals."""
-
-    STANDARD = 1
-    EIGHT_BIT = 2
-    TRUECOLOR = 3
+    """
+        【功能层】: 定义终端支持的颜色系统类型
+        【设计层】: 使用 Enum 枚举类，确保类型安全和值唯一性
+        【上下文层】: Console 类使用它检测终端能力，选择合适的渲染方式
+        """
+    STANDARD = 1   # 标准16色系统
+    EIGHT_BIT = 2   # 256色系统
+    TRUECOLOR = 3  # 24位真彩色（1670万色）
     WINDOWS = 4
 
     def __repr__(self) -> str:
@@ -302,7 +311,11 @@ rgb\(([\d\s,]+)\)$
 @rich_repr
 class Color(NamedTuple):
     """Terminal color definition."""
-
+    """
+        【功能层】: 表示一个颜色值，可以是RGB颜色、标准色或系统色
+        【设计层】: 使用 __slots__ 减少内存占用；使用 property 实现属性封装
+        【上下文层】: Style 类使用 Color 来定义前景色和背景色
+        """
     name: str
     """The name of the color (typically the input to Color.parse)."""
     type: ColorType
